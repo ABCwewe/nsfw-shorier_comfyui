@@ -67,6 +67,10 @@ class CLIPSafetyChecker(PreTrainedModel):
         self.concept_embeds_weights = nn.Parameter(torch.ones(17), requires_grad=False)
         self.special_care_embeds_weights = nn.Parameter(torch.ones(3), requires_grad=False)
 
+        # 在 Transformers 4.57.3 版本之后，模型需要执行 post_init
+        if hasattr(self, 'post_init'):
+            self.post_init()
+
     def forward(self, img):
         '''前向传播计算NSFW分数'''
         with torch.no_grad():
