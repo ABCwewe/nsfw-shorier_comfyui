@@ -4,6 +4,7 @@ import requests
 import torch
 from torch import nn
 from transformers import CLIPImageProcessor, CLIPConfig, CLIPVisionModel, PreTrainedModel
+import folder_paths
 
 from .shori import download_model
 
@@ -20,7 +21,7 @@ def cal_cos_dist(a, b):
     return nn.functional.cosine_similarity(a.unsqueeze(1), b, dim=-1)
 
 # CompVis模型存储目录
-compvis_model_dir = os.path.join(os.path.dirname(__file__), 'compvis_model')
+compvis_model_dir = os.path.join(folder_paths.models_dir, 'nsfw_detectors', 'compvis')
 
 def download_compvis_model():
     '''下载CompVis模型文件'''

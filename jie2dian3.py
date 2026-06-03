@@ -8,6 +8,9 @@ from torchvision.transforms import Resize
 from comfy.cli_args import args
 import folder_paths
 
+# 统一NSFW模型缓存目录到 ComfyUI/models/nsfw_detectors
+os.environ['HF_HUB_CACHE'] = os.path.join(folder_paths.models_dir, 'nsfw_detectors', 'hub')
+
 from .faumg import FalconsaiDetector, AdamcoddDetector, UmairrkhnDetector, MarqoDetector, GantmanDetector
 from .compvis import CompvisDetector
 from .notai import NudenetDetector, nudenet_nsfw_label_lis

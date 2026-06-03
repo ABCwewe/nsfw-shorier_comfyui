@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 import onnxruntime
 from onnxruntime.capi import _pybind_state as C
+import folder_paths
 
 from .shori import download_model
 
@@ -40,7 +41,7 @@ nudenet_nsfw_label_lis = [
 
 # 分辨率与文件映射
 reso_file_dic = {320: '320n.onnx', 640: '640m.onnx'}
-model_dir = os.path.join(os.path.dirname(__file__), 'notai_model')
+model_dir = os.path.join(folder_paths.models_dir, 'nsfw_detectors', 'nudenet')
 nudenet_onnx_file = {res: os.path.join(model_dir, reso_file_dic[res]) for res in reso_file_dic}
 repo_url = 'https://huggingface.co/zhangsongbo365/nudenet_onnx/resolve/main/'
 nudenet_url = {res: repo_url + reso_file_dic[res] for res in reso_file_dic}

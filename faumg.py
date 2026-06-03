@@ -5,8 +5,18 @@ from transformers import pipeline
 import torch
 import timm
 import onnxruntime
+from huggingface_hub import snapshot_download
+import folder_paths
 
 from .shori import download_model, torch2pil
+
+_hub_cache = os.path.join(folder_paths.models_dir, 'nsfw_detectors', 'hub')
+
+def _ensure_model_local(repo_id):
+    try:
+        snapshot_download(repo_id, cache_dir=_hub_cache, local_files_only=True)
+    except Exception:
+        snapshot_download(repo_id, cache_dir=_hub_cache)
 
 class NsfwDetector:
     '''NSFW检测模型基类'''
@@ -25,22 +35,41 @@ class NsfwDetector:
 class FalconsaiDetector(NsfwDetector):
     '''Falconsai NSFW检测模型'''
     def __init__(self):
-        self.model = pipeline('image-classification', model='Falconsai/nsfw_image_detection')
+        model_id = 'Falconsai/nsfw_image_detection'
+        _ensure_model_local(model_id)
+        self.model = pipeline('image-classification', model=model_id,
+                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
 
 class AdamcoddDetector(NsfwDetector):
     '''AdamCodd NSFW检测模型'''
     def __init__(self):
-        self.model = pipeline('image-classification', model='AdamCodd/vit-base-nsfw-detector')
+        model_id = 'AdamCodd/vit-base-nsfw-detector'
+        _ensure_model_local(model_id)
+        self.model = pipeline('image-classification', model=model_id,
+                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
 
 class UmairrkhnDetector(NsfwDetector):
     '''Umairrkhn NSFW检测模型'''
     def __init__(self):
-        self.model = pipeline('image-classification', model='umairrkhn/fine-tuned-nsfw-classification')
+        model_id = 'umairrkhn/fine-tuned-nsfw-classification'
+        _ensure_model_local(model_id)
+        self.model = pipeline('image-classification', model=model_id,
+                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
     
 class MarqoDetector:
     '''Marqo NSFW检测模型'''
     def __init__(self):
-        self.model = timm.create_model('hf_hub:Marqo/nsfw-image-detection-384', pretrained=True).eval()
+        model_id = 'Marqo/nsfw-image-detection-384'
+        _ensure_model_local(model_id)
+        _prev_offline = os.environ.get('HF_HUB_OFFLINE')
+        os.environ['HF_HUB_OFFLINE'] = '1'
+        try:
+            self.model = timm.create_model(f'hf_hub:{model_id}', pretrained=True).eval()
+        finally:
+            if _prev_offline is None:
+                os.environ.pop('HF_HUB_OFFLINE', None)
+            else:
+                os.environ['HF_HUB_OFFLINE'] = _prev_offline
         data_config = timm.data.resolve_model_data_config(self.model)
         self.transform = timm.data.create_transform(**data_config, is_training=False)
     
@@ -56,7 +85,7 @@ class MarqoDetector:
         return score
 
 model_url = 'https://github.com/iola1999/nsfw-detect-onnx/releases/download/v1.0.0/model.onnx'
-model_dir = os.path.join(os.path.dirname(__file__), 'gantman_model')
+model_dir = os.path.join(folder_paths.models_dir, 'nsfw_detectors', 'gantman')
 model_file = os.path.join(model_dir, 'model.onnx')
 
 class GantmanDetector:
