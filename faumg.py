@@ -18,6 +18,17 @@ def _ensure_model_local(repo_id):
     except Exception:
         snapshot_download(repo_id, cache_dir=_hub_cache)
 
+def _offline_pipeline(model_id):
+    _prev = os.environ.get('HF_HUB_OFFLINE')
+    os.environ['HF_HUB_OFFLINE'] = '1'
+    try:
+        return pipeline('image-classification', model=model_id)
+    finally:
+        if _prev is None:
+            os.environ.pop('HF_HUB_OFFLINE', None)
+        else:
+            os.environ['HF_HUB_OFFLINE'] = _prev
+
 class NsfwDetector:
     '''NSFW检测模型基类'''
     def cal_nsfw_score(self, image):
@@ -37,24 +48,21 @@ class FalconsaiDetector(NsfwDetector):
     def __init__(self):
         model_id = 'Falconsai/nsfw_image_detection'
         _ensure_model_local(model_id)
-        self.model = pipeline('image-classification', model=model_id,
-                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
+        self.model = _offline_pipeline(model_id)
 
 class AdamcoddDetector(NsfwDetector):
     '''AdamCodd NSFW检测模型'''
     def __init__(self):
         model_id = 'AdamCodd/vit-base-nsfw-detector'
         _ensure_model_local(model_id)
-        self.model = pipeline('image-classification', model=model_id,
-                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
+        self.model = _offline_pipeline(model_id)
 
 class UmairrkhnDetector(NsfwDetector):
     '''Umairrkhn NSFW检测模型'''
     def __init__(self):
         model_id = 'umairrkhn/fine-tuned-nsfw-classification'
         _ensure_model_local(model_id)
-        self.model = pipeline('image-classification', model=model_id,
-                              model_kwargs={'cache_dir': _hub_cache, 'local_files_only': True})
+        self.model = _offline_pipeline(model_id)
     
 class MarqoDetector:
     '''Marqo NSFW检测模型'''
